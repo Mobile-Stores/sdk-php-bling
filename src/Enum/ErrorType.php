@@ -1,0 +1,24 @@
+<?php
+
+namespace Bling\Enum;
+
+/**
+ * Error types returned by the API. Values only; the API gives no description for them.
+ */
+class ErrorType {
+    const BAD_REQUEST = 'BAD_REQUEST';
+    const VALIDATION_ERROR = 'VALIDATION_ERROR';
+    const MISSING_REQUIRED_FIELD_ERROR = 'MISSING_REQUIRED_FIELD_ERROR';
+    const EMPTY_REQUEST_BODY = 'EMPTY_REQUEST_BODY';
+    const INVALID_REQUEST_BODY = 'INVALID_REQUEST_BODY';
+    const INVALID_APIKEY_ERROR = 'INVALID_APIKEY_ERROR';
+    const UNAUTHORIZED = 'UNAUTHORIZED';
+    const UNAUTHENTICATED = 'UNAUTHENTICATED';
+    const FORBIDDEN = 'FORBIDDEN';
+    const RESOURCE_NOT_FOUND = 'RESOURCE_NOT_FOUND';
+    const METHOD_NOT_ALLOWED = 'METHOD_NOT_ALLOWED';
+    const TOO_MANY_REQUESTS = 'TOO_MANY_REQUESTS';
+    const UNKNOWN_ERROR = 'UNKNOWN_ERROR';
+    const SERVER_ERROR = 'SERVER_ERROR';
+    const NOT_IMPLEMENTED = 'NOT_IMPLEMENTED';
+}

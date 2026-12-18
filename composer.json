@@ -1,0 +1,30 @@
+{
+    "name": "mobilestores/sdk-php-bling",
+    "description": "Bling API v3 SDK (OAuth 2.0, products, sales orders, contacts and stock)",
+    "keywords": ["api", "library", "psr-4", "bling", "oauth", "erp", "sdk"],
+    "homepage": "https://github.com/Mobile-Stores/sdk-php-bling",
+    "type": "library",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Weslley Ceresa",
+            "email": "webflix.tecnologia@gmail.com",
+            "homepage": "https://www.webflix.tec.br"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-json": "*",
+        "guzzlehttp/guzzle": "^7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Bling\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": []
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
