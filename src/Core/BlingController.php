@@ -92,11 +92,11 @@ class BlingController extends BlingHttp{
         }
     }
     
-    private function send(string $method, string $uri, array $options, bool $authenticated, bool $returnHeaders){
+    private function send(string $method, string $uri, array $options = [], bool $authenticated, bool $returnHeaders){
         if ($authenticated) {
-            $options['headers'] = array_merge([
+            $options['headers'] = array_merge($options['headers'] ?? [], [
                 'Authorization' => 'Bearer ' . $this->getToken(),
-            ], $options['headers'] ?? []);
+            ]);
         }
 
         $response = $this->http->request($method, $uri, $options);
