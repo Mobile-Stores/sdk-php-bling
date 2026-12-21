@@ -18,7 +18,7 @@ class BlingController extends BlingHttp{
     }
 
     public function setToken($token) {
-        $this->token = $token;
+        $this->token = $token; 
         return $this;
     }
 
