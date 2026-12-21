@@ -37,7 +37,7 @@ class Homologation extends BlingController{
 
     public function updateStatus($id, array $data = []){
         $options = [];
-
+ 
         if($data){
             $options['json'] = $data;
         }
