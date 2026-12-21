@@ -15,31 +15,35 @@ class Homologation extends BlingController{
         ], true, true);
     }
 
-    public function create(array $data){
-        return $this->request('POST', 'homologacao/produtos', [
+    public function create(array $data, array $options = []){
+        $options = array_merge($options, [
             'json' => $data,
-        ], true, true);
+        ]);
+        
+        return $this->request('POST', 'homologacao/produtos', $options, true, true);
     }
 
-    public function update($id, array $data){
+    public function update($id, array $data, array $options = []){
+        $options = array_merge($options, [
+            'json' => $data,
+        ]);
+        
         return $this->request('PUT', vsprintf('homologacao/produtos/%s', [
             $id
-        ]), [
-            'json' => $data,
-        ], true, true);
+        ]), $options, true, true);
     }
 
-    public function delete($id){
+    public function delete($id, array $options = []){        
         return $this->request('DELETE', vsprintf('homologacao/produtos/%s', [
             $id
-        ]), [], true, true);
+        ]), $options, true, true);
     }
 
-    public function updateStatus($id, array $data = []){
-        $options = [];
- 
+    public function updateStatus($id, array $data = [], array $options = []){ 
         if($data){
-            $options['json'] = $data;
+            $options = array_merge($options, [
+                'json' => $data,
+            ]);
         }
 
         return $this->request('PATCH', vsprintf('homologacao/produtos/%s/situacoes', [
