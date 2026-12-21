@@ -13,6 +13,7 @@ class BlingController extends BlingHttp{
     private static $invalidTokenHandler;
     
     private $retryRequested = false;
+    private $retryAttempts = 0;
     const MAX_RETRIES = 3;
 
     public function __construct(array $config = []) {
@@ -92,7 +93,7 @@ class BlingController extends BlingHttp{
         }
     }
     
-    private function send(string $method, string $uri, array $options = [], bool $authenticated, bool $returnHeaders){
+    private function send(string $method, string $uri, array $options = [], bool $authenticated, bool $returnHeaders){                
         if ($authenticated) {
             $options['headers'] = array_merge($options['headers'] ?? [], [
                 'Authorization' => 'Bearer ' . $this->getToken(),
