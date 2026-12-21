@@ -11,6 +11,9 @@ class BlingController extends BlingHttp{
     
     /** @var callable|null */
     private static $invalidTokenHandler;
+    
+    private $retryRequested = false;
+    const MAX_RETRIES = 3;
 
     public function __construct(array $config = []) {
         parent::__construct($config);
@@ -23,6 +26,14 @@ class BlingController extends BlingHttp{
     public function setToken($token) {
         $this->token = $token; 
         return $this;
+    }
+    
+    public function retry(?string $token = null): void{
+        if ($token !== null) {
+            $this->setToken($token);
+        }
+
+        $this->retryRequested = true;
     }
     
     public static function onInvalidToken(?callable $handler): void{
@@ -41,44 +52,64 @@ class BlingController extends BlingHttp{
         return isset($body->error->type) && $body->error->type === 'invalid_token';
     }
 
-    /**
-     * Executes the request and returns the decoded body (stdClass).
-     * Responses without a body (e.g. 204 on DELETE) return null.
-     *
-     * @param bool $authenticated Sends the Authorization Bearer header with the configured token.
-     */
     protected function request(string $method, string $uri, array $options = [], bool $authenticated = true, bool $returnHeaders = false){
-        if($authenticated){
+        try{
+            
+            $result = $this->send($method, $uri, $options, $authenticated, $returnHeaders);
+            $this->retryAttempts = 0;
+
+            return $result;
+
+        } catch (RequestException $ex) {
+            
+            $exception = BlingException::fromGuzzleException($ex);
+
+            if (self::$invalidTokenHandler === null
+                || !$this->isInvalidToken($ex)
+                || $this->retryAttempts >= self::MAX_RETRIES) {
+                
+                $this->retryAttempts = 0;
+                throw $exception;
+            }
+
+            $this->retryRequested = false;
+            call_user_func(self::$invalidTokenHandler, $exception, $this);
+
+            if (!$this->retryRequested) {
+                throw $exception;
+            }
+
+            $this->retryRequested = false;
+            $this->retryAttempts++;
+
+            return $this->request($method, $uri, $options, $authenticated, $returnHeaders);
+            
+        } catch (Exception $ex) {
+            
+            $this->retryAttempts = 0;
+            throw new BlingException($ex);
+            
+        }
+    }
+    
+    private function send(string $method, string $uri, array $options, bool $authenticated, bool $returnHeaders){
+        if ($authenticated) {
             $options['headers'] = array_merge([
                 'Authorization' => 'Bearer ' . $this->getToken(),
             ], $options['headers'] ?? []);
         }
 
-        try{
-            $response = $this->http->request($method, $uri, $options);
+        $response = $this->http->request($method, $uri, $options);
+        $body = json_decode((string) $response->getBody());
 
-            $body = json_decode((string)$response->getBody());
-
-            if (!$returnHeaders) {
-                return $body;
-            }
-
-            return [
-                'status'  => $response->getStatusCode(),
-                'headers' => $response->getHeaders(),
-                'body'    => $body,
-            ];
-
-        } catch (RequestException $ex) {
-            $exception = BlingException::fromGuzzleException($ex);
-
-            if (self::$invalidTokenHandler !== null && $this->isInvalidToken($ex)) {
-                call_user_func(self::$invalidTokenHandler, $exception, $this);
-            }
-
-            throw $exception;
-        } catch (Exception $ex) {
-            throw new BlingException($ex);
+        if (!$returnHeaders) {
+            return $body;
         }
+
+        return [
+            'status'  => $response->getStatusCode(),
+            'headers' => $response->getHeaders(),
+            'body'    => $body,
+        ];
     }
 }
