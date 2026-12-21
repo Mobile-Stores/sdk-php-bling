@@ -8,6 +8,9 @@ use Bling\Exceptions\BlingException;
 
 class BlingController extends BlingHttp{
     protected $token;
+    
+    /** @var callable|null */
+    private static $invalidTokenHandler;
 
     public function __construct(array $config = []) {
         parent::__construct($config);
@@ -20,6 +23,22 @@ class BlingController extends BlingHttp{
     public function setToken($token) {
         $this->token = $token; 
         return $this;
+    }
+    
+    public static function onInvalidToken(?callable $handler): void{
+        self::$invalidTokenHandler = $handler;
+    }
+    
+    private function isInvalidToken(RequestException $ex): bool{
+        $response = $ex->getResponse();
+
+        if ($response === null) {
+            return false;
+        }
+
+        $body = json_decode((string) $response->getBody());
+
+        return isset($body->error->type) && $body->error->type === 'invalid_token';
     }
 
     /**
@@ -51,7 +70,13 @@ class BlingController extends BlingHttp{
             ];
 
         } catch (RequestException $ex) {
-            throw BlingException::fromGuzzleException($ex);
+            $exception = BlingException::fromGuzzleException($ex);
+
+            if (self::$invalidTokenHandler !== null && $this->isInvalidToken($ex)) {
+                call_user_func(self::$invalidTokenHandler, $exception, $this);
+            }
+
+            throw $exception;
         } catch (Exception $ex) {
             throw new BlingException($ex);
         }
