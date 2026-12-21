@@ -28,7 +28,7 @@ class BlingController extends BlingHttp{
      *
      * @param bool $authenticated Sends the Authorization Bearer header with the configured token.
      */
-    protected function request(string $method, string $uri, array $options = [], bool $authenticated = true){
+    protected function request(string $method, string $uri, array $options = [], bool $authenticated = true, bool $returnHeaders = false){
         if($authenticated){
             $options['headers'] = array_merge([
                 'Authorization' => 'Bearer ' . $this->getToken(),
@@ -38,14 +38,20 @@ class BlingController extends BlingHttp{
         try{
             $response = $this->http->request($method, $uri, $options);
 
-            $body = (string)$response->getBody();
+            $body = json_decode((string)$response->getBody());
 
-            return json_decode($body);
+            if (!$returnHeaders) {
+                return $body;
+            }
+
+            return [
+                'status'  => $response->getStatusCode(),
+                'headers' => $response->getHeaders(),
+                'body'    => $body,
+            ];
 
         } catch (RequestException $ex) {
-
             throw BlingException::fromGuzzleException($ex);
-
         } catch (Exception $ex) {
             throw new BlingException($ex);
         }
